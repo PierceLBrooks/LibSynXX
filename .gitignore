@@ -3,4 +3,6 @@
 /build
 /install
 .DS_Store
+build.log
+wn-domains-*
 
