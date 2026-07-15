@@ -1,5 +1,8 @@
 #include "wn/Synset.hpp"
 
+wn::Synset::Synset() : identifier(""), partOfSpeech("") {
+}
+
 wn::Synset::Synset(const std::string& identifier, const std::string& partOfSpeech) : identifier(identifier), partOfSpeech(partOfSpeech) {
 }
 

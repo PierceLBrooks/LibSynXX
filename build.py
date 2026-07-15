@@ -1,6 +1,7 @@
 
 import os
 import sys
+import json
 import nltk
 from nltk.corpus import wordnet as wn
 
@@ -64,7 +65,7 @@ def write_cxx_file(lines, path):
         print(path)
     return success
 
-def generate_cxx_header_file(namespaces, synsets, synset, names, name, path, directory, hypernyms, hyponyms, instance_hypernyms, instance_hyponyms, member_holonyms, part_holonyms, substance_holonyms, member_meronyms, part_meronyms, substance_meronyms, root_hypernyms, lemma_names, antonyms, domains):
+def generate_cxx_header_file(index, namespaces, synsets, synset, names, name, path, directory, hypernyms, hyponyms, instance_hypernyms, instance_hyponyms, member_holonyms, part_holonyms, substance_holonyms, member_meronyms, part_meronyms, substance_meronyms, root_hypernyms, lemma_names, antonyms, domains):
     exclusions = []
     lines = []
     guard = "CXX_%s_HPP"%tuple([name.upper()])
@@ -77,6 +78,9 @@ def generate_cxx_header_file(namespaces, synsets, synset, names, name, path, dir
         for hypernym in hypernyms:
             mangling = mangle_synset_name(hypernym.name())
             line += ", public virtual "+mangling
+            if ((len(names) > 0) and not (mangling in names)):
+                exclusions.append(mangling)
+                continue
             lines.append("#include \"wn/gen/%s.hpp\""%tuple([mangling]))
         line += " {"
         for namespace in namespaces:
@@ -125,7 +129,7 @@ def generate_cxx_header_file(namespaces, synsets, synset, names, name, path, dir
         return None
     return exclusions
 
-def generate_cxx_source_file(namespaces, synsets, synset, names, name, path, directory, hypernyms, hyponyms, instance_hypernyms, instance_hyponyms, member_holonyms, part_holonyms, substance_holonyms, member_meronyms, part_meronyms, substance_meronyms, root_hypernyms, lemma_names, antonyms, domains):
+def generate_cxx_source_file(index, namespaces, synsets, synset, names, name, path, directory, hypernyms, hyponyms, instance_hypernyms, instance_hyponyms, member_holonyms, part_holonyms, substance_holonyms, member_meronyms, part_meronyms, substance_meronyms, root_hypernyms, lemma_names, antonyms, domains):
     exclusions = []
     lines = []
     prefix = ""
@@ -136,114 +140,116 @@ def generate_cxx_source_file(namespaces, synsets, synset, names, name, path, dir
     if (len(antonyms) > 0):
         for antonym in antonyms:
             mangling = mangle_synset_name(antonym.name())
-            """
-            if not (mangling in names):
+            #"""
+            if ((len(names) > 0) and not (mangling in names)):
                 exclusions.append(mangling)
-            """
+            #"""
             if not (mangling in inclusions):
                 inclusions.append(mangling)
     '''
     if (len(hypernyms) > 0):
         for hypernym in hypernyms:
             mangling = mangle_synset_name(hypernym.name())
-            """
-            if not (mangling in names):
+            #"""
+            if ((len(names) > 0) and not (mangling in names)):
                 exclusions.append(mangling)
-            """
+            #"""
             if not (mangling in inclusions):
                 inclusions.append(mangling)
     '''
     if (len(hyponyms) > 0):
         for hyponym in hyponyms:
             mangling = mangle_synset_name(hyponym.name())
-            """
-            if not (mangling in names):
+            #"""
+            if ((len(names) > 0) and not (mangling in names)):
                 exclusions.append(mangling)
-            """
+            #"""
             if not (mangling in inclusions):
                 inclusions.append(mangling)
     if (len(instance_hypernyms) > 0):
         for instance_hypernym in instance_hypernyms:
             mangling = mangle_synset_name(instance_hypernym.name())
-            """
-            if not (mangling in names):
+            #"""
+            if ((len(names) > 0) and not (mangling in names)):
                 exclusions.append(mangling)
-            """
+            #"""
             if not (mangling in inclusions):
                 inclusions.append(mangling)
     if (len(instance_hyponyms) > 0):
         for instance_hyponym in instance_hyponyms:
             mangling = mangle_synset_name(instance_hyponym.name())
-            """
-            if not (mangling in names):
+            #"""
+            if ((len(names) > 0) and not (mangling in names)):
                 exclusions.append(mangling)
-            """
+            #"""
             if not (mangling in inclusions):
                 inclusions.append(mangling)
     if (len(member_holonyms) > 0):
         for member_holonym in member_holonyms:
             mangling = mangle_synset_name(member_holonym.name())
-            """
-            if not (mangling in names):
+            #"""
+            if ((len(names) > 0) and not (mangling in names)):
                 exclusions.append(mangling)
-            """
+            #"""
             if not (mangling in inclusions):
                 inclusions.append(mangling)
     if (len(part_holonyms) > 0):
         for part_holonym in part_holonyms:
             mangling = mangle_synset_name(part_holonym.name())
-            """
-            if not (mangling in names):
+            #"""
+            if ((len(names) > 0) and not (mangling in names)):
                 exclusions.append(mangling)
-            """
+            #"""
             if not (mangling in inclusions):
                 inclusions.append(mangling)
     if (len(substance_holonyms) > 0):
         for substance_holonym in substance_holonyms:
             mangling = mangle_synset_name(substance_holonym.name())
-            """
-            if not (mangling in names):
+            #"""
+            if ((len(names) > 0) and not (mangling in names)):
                 exclusions.append(mangling)
-            """
+            #"""
             if not (mangling in inclusions):
                 inclusions.append(mangling)
     if (len(member_meronyms) > 0):
         for member_meronym in member_meronyms:
             mangling = mangle_synset_name(member_meronym.name())
-            """
-            if not (mangling in names):
+            #"""
+            if ((len(names) > 0) and not (mangling in names)):
                 exclusions.append(mangling)
-            """
+            #"""
             if not (mangling in inclusions):
                 inclusions.append(mangling)
     if (len(part_meronyms) > 0):
         for part_meronym in part_meronyms:
             mangling = mangle_synset_name(part_meronym.name())
-            """
-            if not (mangling in names):
+            #"""
+            if ((len(names) > 0) and not (mangling in names)):
                 exclusions.append(mangling)
-            """
+            #"""
             if not (mangling in inclusions):
                 inclusions.append(mangling)
     if (len(substance_meronyms) > 0):
         for substance_meronym in substance_meronyms:
             mangling = mangle_synset_name(substance_meronym.name())
-            """
-            if not (mangling in names):
+            #"""
+            if ((len(names) > 0) and not (mangling in names)):
                 exclusions.append(mangling)
-            """
+            #"""
             if not (mangling in inclusions):
                 inclusions.append(mangling)
     if (len(root_hypernyms) > 0):
         for root_hypernym in root_hypernyms:
             mangling = mangle_synset_name(root_hypernym.name())
-            """
-            if not (mangling in names):
+            #"""
+            if ((len(names) > 0) and not (mangling in names)):
                 exclusions.append(mangling)
-            """
+            #"""
             if not (mangling in inclusions):
                 inclusions.append(mangling)
     for inclusion in inclusions:
+        if (inclusion in exclusions):
+            continue
         lines.append("#include \"wn/gen/%s.hpp\""%tuple([inclusion]))
     if (len(hypernyms) > 0):
         lines.append("%s%s::%s() : Synset(\"%s\", \"%s\")"%tuple([prefix, name, name, synset.name(), synset.pos()]))
@@ -441,7 +447,7 @@ def generate_cxx_source_file(namespaces, synsets, synset, names, name, path, dir
         return None
     return exclusions
 
-def generate_cxx_class(namespaces, synsets, synset, names, name, directory, lemma_names, antonyms, domains):
+def generate_cxx_class(index, namespaces, synsets, synset, names, name, directory, lemma_names, antonyms, domains):
     hypernyms = synset.hypernyms()
     hyponyms = synset.hyponyms()
     instance_hypernyms = synset.instance_hypernyms()
@@ -453,10 +459,10 @@ def generate_cxx_class(namespaces, synsets, synset, names, name, directory, lemm
     part_meronyms = synset.part_meronyms()
     substance_meronyms = synset.substance_meronyms()
     root_hypernyms = synset.root_hypernyms()
-    exclusions = generate_cxx_source_file(namespaces, synsets, synset, names, name, os.path.join(directory, "src", "wn", "gen", name+".cpp"), directory, hypernyms, hyponyms, instance_hypernyms, instance_hyponyms, member_holonyms, part_holonyms, substance_holonyms, member_meronyms, part_meronyms, substance_meronyms, root_hypernyms, lemma_names, antonyms, domains)
+    exclusions = generate_cxx_source_file(index, namespaces, synsets, synset, names, name, os.path.join(directory, "src", "wn", "gen", name+".cpp"), directory, hypernyms, hyponyms, instance_hypernyms, instance_hyponyms, member_holonyms, part_holonyms, substance_holonyms, member_meronyms, part_meronyms, substance_meronyms, root_hypernyms, lemma_names, antonyms, domains)
     if (exclusions == None):
         return []
-    temp = generate_cxx_header_file(namespaces, synsets, synset, names, name, os.path.join(directory, "include", "wn", "gen", name+".hpp"), directory, hypernyms, hyponyms, instance_hypernyms, instance_hyponyms, member_holonyms, part_holonyms, substance_holonyms, member_meronyms, part_meronyms, substance_meronyms, root_hypernyms, lemma_names, antonyms, domains)
+    temp = generate_cxx_header_file(index, namespaces, synsets, synset, names, name, os.path.join(directory, "include", "wn", "gen", name+".hpp"), directory, hypernyms, hyponyms, instance_hypernyms, instance_hyponyms, member_holonyms, part_holonyms, substance_holonyms, member_meronyms, part_meronyms, substance_meronyms, root_hypernyms, lemma_names, antonyms, domains)
     if (temp == None):
         return exclusions
     for i in range(len(temp)):
@@ -468,6 +474,7 @@ try:
     synsets = wn.all_synsets()
 except:
     nltk.download("wordnet")
+limit = 0
 index = 0
 synsets = wn.all_synsets()
 if (sys.flags.debug):
@@ -505,16 +512,19 @@ if (os.path.exists(path)):
     except:
         pass
 names = []
-"""
-for synset in synsets:
-    name = mangle_synset_name(synset.name())
-    names.append(name)
-"""
+if (limit > 0):
+    for synset in synsets:
+        name = mangle_synset_name(synset.name())
+        names.append(name)
+        if (len(names) > limit):
+            break
 if not (sys.flags.debug):
     synsets = wn.all_synsets()
 exclusions = []
 for synset in synsets:
     index += 1
+    if ((limit > 0) and (index > limit)):
+        break
     if (sys.flags.debug):
         print(str(index)+" / "+str(len(synsets)))
     name = mangle_synset_name(synset.name())
@@ -533,12 +543,18 @@ for synset in synsets:
     code = str(synset.offset).zfill(8)+"-"+synset.pos()
     if (code in domains):
         domain = domains[code]
-    temp = generate_cxx_class(namespaces, synsets, synset, names, name, os.getcwd(), lemma_names, antonyms, domain)
+    temp = generate_cxx_class(index, namespaces, synsets, synset, names, name, os.getcwd(), lemma_names, antonyms, domain)
     for i in range(len(temp)):
         if not (temp[i] in exclusions):
             exclusions.append(temp[i])
     #headers.append("#include \"wn/gen/%s.hpp\""%tuple([name]))
     #headers.append("\tclass %s;"%tuple([name]))
+if (sys.flags.debug):
+    print(json.dumps(exclusions))
+    print(str(len(exclusions)))
+    print(str(index))
+    print(str(len(names)))
+    print(str(len(synsets)))
 for exlusion in exclusions:
     header = "\tclass %s : public Synset {};"%tuple([exlusion])
     """

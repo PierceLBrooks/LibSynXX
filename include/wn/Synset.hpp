@@ -6,6 +6,7 @@
 namespace wn {
     class Synset {
         public:
+            Synset();
             Synset(const std::string& identifier, const std::string& partOfSpeech);
             virtual ~Synset();
             virtual const Synset** antonyms(void) const;
